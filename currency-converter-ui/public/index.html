@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Currency Converter</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: system-ui, -apple-system, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .card { background: white; border-radius: 12px; padding: 24px; margin-bottom: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        h1, h2 { color: #333; margin-bottom: 16px; }
+        input, select, button { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #ddd; border-radius: 6px; font-size: 14px; }
+        button { background: #667eea; color: white; border: none; cursor: pointer; font-weight: 600; }
+        button:hover { background: #5568d3; }
+        button:disabled { background: #ccc; cursor: not-allowed; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+        .error { background: #fee; color: #c33; padding: 12px; border-radius: 6px; margin: 8px 0; }
+        .success { background: #efe; color: #3c3; padding: 12px; border-radius: 6px; margin: 8px 0; }
+        .result { background: #f0f9ff; padding: 16px; border-radius: 6px; margin: 12px 0; text-align: center; }
+        .result h3 { color: #0369a1; font-size: 28px; }
+        .rates-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; margin-top: 12px; }
+        .rate-item { background: #f8f9fa; padding: 8px; border-radius: 4px; text-align: center; }
+        .rate-item strong { display: block; color: #667eea; }
+        .hidden { display: none; }
+        .header { background: white; padding: 16px 24px; border-radius: 12px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
+        .logout-btn { width: auto; padding: 8px 16px; margin: 0; background: #dc3545; }
+        .logout-btn:hover { background: #c82333; }
+        table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+        th, td { padding: 10px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background: #f8f9fa; font-weight: 600; }
+        .pagination { display: flex; justify-content: center; gap: 12px; margin-top: 16px; align-items: center; }
+        .pagination button { width: auto; padding: 8px 16px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Login Screen -->
+        <div id="loginScreen">
+            <div class="card" style="max-width: 400px; margin: 100px auto;">
+                <h1>Currency Converter Login</h1>
+                <input type="text" id="username" placeholder="Username" value="admin">
+                <input type="password" id="password" placeholder="Password" value="admin123">
+                <div id="loginError" class="error hidden"></div>
+                <button onclick="login()">Login</button>
+                <p style="text-align: center; margin-top: 12px; color: #666; font-size: 12px;">Demo: admin/admin123 or user/user123</p>
+            </div>
+        </div>
+
+        <!-- Main App -->
+        <div id="mainApp" class="hidden">
+            <div class="header">
+                <h1>Currency Converter Platform</h1>
+                <button class="logout-btn" onclick="logout()">Logout</button>
+            </div>
+
+            <div class="grid">
+                <!-- Currency Converter -->
+                <div class="card">
+                    <h2>Convert Currency</h2>
+                    <input type="number" id="amount" value="100" min="0" step="0.01">
+                    <select id="fromCurrency">
+                        <option value="EUR">EUR</option>
+                        <option value="USD">USD</option>
+                        <option value="GBP">GBP</option>
+                        <option value="JPY">JPY</option>
+                        <option value="CHF">CHF</option>
+                        <option value="CAD">CAD</option>
+                        <option value="AUD">AUD</option>
+                    </select>
+                    <select id="toCurrency">
+                        <option value="USD">USD</option>
+                        <option value="EUR">EUR</option>
+                        <option value="GBP">GBP</option>
+                        <option value="JPY">JPY</option>
+                        <option value="CHF">CHF</option>
+                        <option value="CAD">CAD</option>
+                        <option value="AUD">AUD</option>
+                    </select>
+                    <button onclick="convert()">Convert</button>
+                    <div id="convertError" class="error hidden"></div>
+                    <div id="convertResult" class="result hidden"></div>
+                </div>
+
+                <!-- Latest Rates -->
+                <div class="card">
+                    <h2>Latest Exchange Rates</h2>
+                    <select id="baseCurrency" onchange="getLatestRates()">
+                        <option value="EUR">EUR</option>
+                        <option value="USD">USD</option>
+                        <option value="GBP">GBP</option>
+                        <option value="JPY">JPY</option>
+                        <option value="CHF">CHF</option>
+                    </select>
+                    <div id="latestError" class="error hidden"></div>
+                    <div id="latestRates"></div>
+                </div>
+            </div>
+
+            <!-- Historical Rates -->
+            <div class="card">
+                <h2>Historical Exchange Rates</h2>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
+                    <select id="histBaseCurrency">
+                        <option value="EUR">EUR</option>
+                        <option value="USD">USD</option>
+                        <option value="GBP">GBP</option>
+                        <option value="JPY">JPY</option>
+                    </select>
+                    <input type="date" id="startDate" value="2024-01-01">
+                    <input type="date" id="endDate" value="2024-01-31">
+                    <button onclick="getHistoricalRates()">Fetch Rates</button>
+                </div>
+                <div id="histError" class="error hidden"></div>
+                <div id="histRates"></div>
+                <div id="pagination" class="pagination hidden"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/axios@1.6.0/dist/axios.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
